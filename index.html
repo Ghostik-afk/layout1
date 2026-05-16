@@ -1,0 +1,737 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Wishbone+Partners — Architecture</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;1,300;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --cream: #f5f2ec;
+  --warm-white: #faf9f6;
+  --charcoal: #1a1a18;
+  --mid: #6b6b63;
+  --light-border: #e0ddd6;
+  --dark-section: #232320;
+}
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--warm-white);
+  color: var(--charcoal);
+  font-size: 15px;
+  line-height: 1.7;
+  overflow-x: hidden;
+}
+
+/* NAV */
+nav {
+  position: fixed; top: 0; left: 0; right: 0; z-index: 200;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 18px 48px;
+  background: rgba(250,249,246,0.93);
+  backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--light-border);
+  transition: padding 0.3s;
+}
+nav.scrolled { padding: 12px 48px; }
+.nav-logo {
+  font-weight: 500; font-size: 15px; letter-spacing: 0.04em;
+  color: var(--charcoal); text-decoration: none; z-index: 201;
+}
+.nav-links { display: flex; gap: 36px; list-style: none; align-items: center; }
+.nav-links a {
+  text-decoration: none; color: var(--mid); font-size: 13.5px;
+  font-weight: 400; letter-spacing: 0.02em; transition: color 0.2s;
+}
+.nav-links a:hover { color: var(--charcoal); }
+.nav-cta {
+  background: var(--charcoal) !important; color: var(--warm-white) !important;
+  padding: 9px 20px; border-radius: 2px; font-size: 13px !important;
+  font-weight: 500 !important; transition: background 0.2s !important;
+}
+.nav-cta:hover { background: #333 !important; }
+
+.burger { display: none; flex-direction: column; gap: 5px; cursor: pointer; z-index: 201; }
+.burger span { display: block; width: 24px; height: 1.5px; background: var(--charcoal); transition: transform 0.3s, opacity 0.3s; }
+.burger.open span:nth-child(1) { transform: translateY(6.5px) rotate(45deg); }
+.burger.open span:nth-child(2) { opacity: 0; }
+.burger.open span:nth-child(3) { transform: translateY(-6.5px) rotate(-45deg); }
+
+.mobile-menu {
+  display: none; position: fixed; inset: 0; z-index: 199;
+  background: var(--warm-white); flex-direction: column;
+  align-items: center; justify-content: center; gap: 32px;
+  opacity: 0; pointer-events: none; transition: opacity 0.35s;
+}
+.mobile-menu.open { opacity: 1; pointer-events: all; }
+.mobile-menu a {
+  font-family: 'Cormorant Garamond', serif; font-size: 38px;
+  font-weight: 300; color: var(--charcoal); text-decoration: none; transition: color 0.2s;
+}
+.mobile-menu a:hover { color: var(--mid); }
+
+/* HERO */
+.hero {
+  min-height: 100vh; display: grid; grid-template-columns: 1fr 1fr; padding-top: 60px;
+}
+.hero-left {
+  display: flex; flex-direction: column; justify-content: center;
+  padding: 80px 64px 80px 48px; background: var(--cream);
+}
+.hero-eyebrow {
+  font-size: 11px; font-weight: 500; letter-spacing: 0.15em;
+  text-transform: uppercase; color: var(--mid); margin-bottom: 28px;
+}
+.hero-title {
+  font-family: 'Cormorant Garamond', serif;
+  font-size: clamp(44px, 5.5vw, 76px);
+  font-weight: 300; line-height: 1.08; letter-spacing: -0.01em;
+  color: var(--charcoal); margin-bottom: 32px;
+}
+.hero-body {
+  font-size: 14px; color: var(--mid); line-height: 1.85;
+  max-width: 380px; margin-bottom: 44px;
+}
+.btn-link {
+  display: inline-flex; align-items: center; gap: 10px;
+  font-size: 13px; font-weight: 500; color: var(--charcoal);
+  text-decoration: none; letter-spacing: 0.04em;
+  border-bottom: 1px solid var(--charcoal); padding-bottom: 2px;
+  transition: gap 0.25s; width: fit-content;
+}
+.btn-link:hover { gap: 16px; }
+.btn-link::after { content: '→'; }
+.hero-right { position: relative; overflow: hidden; min-height: 500px; }
+.hero-right img {
+  width: 100%; height: 100%; object-fit: cover; display: block;
+  transition: transform 8s ease;
+}
+.hero-right:hover img { transform: scale(1.04); }
+
+/* STATS */
+.stats-bar { background: var(--charcoal); display: grid; grid-template-columns: repeat(4,1fr); }
+.stat-item { padding: 48px 32px; border-right: 1px solid rgba(255,255,255,0.08); text-align: center; }
+.stat-item:last-child { border-right: none; }
+.stat-number {
+  font-family: 'Cormorant Garamond', serif; font-size: 52px;
+  font-weight: 300; color: var(--warm-white); line-height: 1; margin-bottom: 8px;
+}
+.stat-label { font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: rgba(255,255,255,0.4); }
+
+/* OUR FIRM */
+.our-firm {
+  display: grid; grid-template-columns: 1fr 2fr; gap: 80px;
+  padding: 120px 48px; max-width: 1200px; margin: 0 auto;
+}
+.section-title {
+  font-family: 'Cormorant Garamond', serif; font-size: 36px;
+  font-weight: 400; color: var(--charcoal); line-height: 1.2;
+}
+.firm-content p { font-size: 14px; color: var(--mid); line-height: 1.95; margin-bottom: 24px; }
+.founder {
+  display: flex; align-items: center; gap: 16px;
+  margin-top: 32px; padding-top: 32px; border-top: 1px solid var(--light-border);
+}
+.founder-avatar { width: 52px; height: 52px; border-radius: 50%; overflow: hidden; flex-shrink: 0; }
+.founder-avatar img { width: 100%; height: 100%; object-fit: cover; }
+.founder-name { font-weight: 500; font-size: 14px; color: var(--charcoal); }
+.founder-role { font-size: 12px; color: var(--mid); }
+
+/* IMAGE STRIP */
+.image-strip { width: 100%; height: 560px; position: relative; overflow: hidden; }
+.image-strip img { width: 100%; height: 110%; object-fit: cover; display: block; margin-top: -5%; }
+.strip-overlay { position: absolute; inset: 0; background: linear-gradient(to right, rgba(26,26,24,0.45) 0%, transparent 55%); }
+.strip-caption { position: absolute; left: 48px; bottom: 48px; max-width: 320px; }
+.strip-caption strong { display: block; font-family: 'Cormorant Garamond', serif; font-size: 28px; font-weight: 300; color: #fff; margin-bottom: 10px; }
+.strip-caption p { font-size: 13px; color: rgba(255,255,255,0.8); line-height: 1.7; }
+
+/* PROCESS */
+.process-section { padding: 120px 48px; text-align: center; }
+.process-eyebrow { font-size: 11px; font-weight: 500; letter-spacing: 0.15em; text-transform: uppercase; color: var(--mid); margin-bottom: 20px; }
+.process-title { font-family: 'Cormorant Garamond', serif; font-size: clamp(34px, 3.5vw, 52px); font-weight: 300; color: var(--charcoal); margin-bottom: 72px; }
+.process-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 28px; max-width: 980px; margin: 0 auto; }
+.process-card {
+  padding: 44px 28px; background: var(--cream); border: 1px solid var(--light-border);
+  border-radius: 2px; transition: transform 0.3s, box-shadow 0.3s;
+}
+.process-card:hover { transform: translateY(-5px); box-shadow: 0 14px 44px rgba(26,26,24,0.08); }
+.process-step { font-family: 'Cormorant Garamond', serif; font-size: 52px; font-weight: 300; color: var(--light-border); line-height: 1; margin-bottom: 16px; }
+.process-icon {
+  width: 56px; height: 56px; border: 1px solid var(--charcoal); border-radius: 50%;
+  display: flex; align-items: center; justify-content: center; margin: 0 auto 20px;
+}
+.process-icon svg { width: 22px; height: 22px; stroke: var(--charcoal); fill: none; stroke-width: 1.5; }
+.process-card h3 { font-family: 'Cormorant Garamond', serif; font-size: 22px; font-weight: 400; color: var(--charcoal); margin-bottom: 12px; }
+.process-card p { font-size: 13.5px; color: var(--mid); line-height: 1.8; }
+
+/* SECOND IMAGE */
+.staircase-strip { width: 100%; height: 500px; position: relative; overflow: hidden; }
+.staircase-strip img { width: 100%; height: 110%; object-fit: cover; display: block; }
+.stair-overlay { position: absolute; inset: 0; background: linear-gradient(to left, rgba(26,26,24,0.45) 0%, transparent 55%); }
+.stair-caption { position: absolute; right: 48px; bottom: 48px; max-width: 280px; text-align: right; }
+.stair-caption strong { display: block; font-family: 'Cormorant Garamond', serif; font-size: 28px; font-weight: 300; color: #fff; margin-bottom: 10px; }
+.stair-caption p { font-size: 13px; color: rgba(255,255,255,0.8); line-height: 1.7; }
+
+/* PROJECTS */
+.projects-section { padding: 120px 48px; }
+.projects-header { display: flex; align-items: flex-end; justify-content: space-between; margin-bottom: 56px; }
+.projects-header h2 { font-family: 'Cormorant Garamond', serif; font-size: 42px; font-weight: 400; color: var(--charcoal); }
+.projects-header p { font-size: 14px; color: var(--mid); max-width: 260px; text-align: right; line-height: 1.7; }
+.projects-grid { display: grid; grid-template-columns: 1fr 1.45fr 1fr; gap: 16px; margin-bottom: 48px; }
+.project-card { position: relative; overflow: hidden; border-radius: 2px; cursor: pointer; }
+.project-img { overflow: hidden; height: 340px; }
+.project-card:nth-child(2) .project-img { height: 400px; }
+.project-img img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.65s ease; }
+.project-card:hover .project-img img { transform: scale(1.07); }
+.project-overlay {
+  position: absolute; top: 0; left: 0; right: 0; height: 340px;
+  background: rgba(26,26,24,0.4); opacity: 0; transition: opacity 0.3s;
+  display: flex; align-items: center; justify-content: center;
+}
+.project-card:nth-child(2) .project-overlay { height: 400px; }
+.project-card:hover .project-overlay { opacity: 1; }
+.overlay-btn {
+  border: 1px solid rgba(255,255,255,0.7); color: #fff; font-size: 12px;
+  font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase;
+  padding: 12px 24px; text-decoration: none; transition: background 0.2s;
+}
+.overlay-btn:hover { background: rgba(255,255,255,0.15); }
+.project-info { padding: 16px 0 4px; }
+.project-tag { font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--mid); margin-bottom: 4px; }
+.project-name { font-family: 'Cormorant Garamond', serif; font-size: 22px; font-weight: 400; color: var(--charcoal); }
+.projects-footer { text-align: center; padding-top: 8px; }
+
+/* CLIENTS + TESTIMONIALS */
+.clients-section { background: var(--dark-section); padding: 100px 48px; display: grid; grid-template-columns: 1fr 1.5fr; gap: 80px; align-items: start; }
+.clients-eyebrow { font-size: 11px; font-weight: 500; letter-spacing: 0.15em; text-transform: uppercase; color: rgba(255,255,255,0.35); margin-bottom: 20px; }
+.clients-left h2 { font-family: 'Cormorant Garamond', serif; font-size: 42px; font-weight: 300; color: var(--warm-white); line-height: 1.15; margin-bottom: 20px; }
+.clients-left p { font-size: 14px; color: rgba(255,255,255,0.45); line-height: 1.8; margin-bottom: 36px; }
+.clients-logos { display: grid; grid-template-columns: 1fr 1fr; gap: 2px; }
+.logo-cell {
+  background: rgba(255,255,255,0.04); padding: 26px 32px;
+  display: flex; align-items: center; justify-content: center;
+  border: 1px solid rgba(255,255,255,0.06); transition: background 0.2s;
+}
+.logo-cell:hover { background: rgba(255,255,255,0.08); }
+.logo-cell span { font-family: 'Cormorant Garamond', serif; font-size: 20px; font-weight: 400; color: rgba(255,255,255,0.6); }
+
+.testimonial-slide { display: none; }
+.testimonial-slide.active { display: block; animation: fadeSlide 0.5s ease; }
+@keyframes fadeSlide { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+.testimonial-quote { font-family: 'Cormorant Garamond', serif; font-size: 24px; font-weight: 300; font-style: italic; color: var(--warm-white); line-height: 1.55; margin-bottom: 28px; }
+.testimonial-author { display: flex; align-items: center; gap: 14px; }
+.t-avatar { width: 44px; height: 44px; border-radius: 50%; overflow: hidden; flex-shrink: 0; }
+.t-avatar img { width: 100%; height: 100%; object-fit: cover; }
+.t-name { font-size: 14px; font-weight: 500; color: var(--warm-white); }
+.t-role { font-size: 12px; color: rgba(255,255,255,0.4); }
+.testimonial-nav { display: flex; gap: 8px; margin-top: 28px; }
+.t-dot { width: 28px; height: 2px; background: rgba(255,255,255,0.2); cursor: pointer; transition: background 0.2s; border: none; }
+.t-dot.active { background: rgba(255,255,255,0.75); }
+
+/* TEAM */
+.team-section { padding: 120px 48px; background: var(--cream); }
+.team-layout { display: grid; grid-template-columns: 1fr 2fr; gap: 80px; align-items: start; }
+.team-left h2 { font-family: 'Cormorant Garamond', serif; font-size: 36px; font-weight: 400; color: var(--charcoal); margin-bottom: 20px; line-height: 1.2; }
+.team-left p { font-size: 13.5px; color: var(--mid); line-height: 1.85; margin-bottom: 28px; }
+.team-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+.team-member {
+  display: flex; align-items: center; gap: 16px;
+  padding: 20px; background: var(--warm-white);
+  border: 1px solid var(--light-border); border-radius: 2px;
+  transition: box-shadow 0.3s, transform 0.3s;
+}
+.team-member:hover { box-shadow: 0 8px 32px rgba(26,26,24,0.07); transform: translateY(-2px); }
+.member-avatar { width: 56px; height: 56px; border-radius: 50%; flex-shrink: 0; overflow: hidden; }
+.member-avatar img { width: 100%; height: 100%; object-fit: cover; }
+.member-info .name { font-weight: 500; font-size: 14px; color: var(--charcoal); }
+.member-info .role { font-size: 12.5px; color: var(--mid); }
+
+/* CTA */
+.cta-section {
+  padding: 140px 48px; display: grid; grid-template-columns: 1fr 1fr;
+  gap: 80px; align-items: center; border-top: 1px solid var(--light-border);
+}
+.cta-title { font-family: 'Cormorant Garamond', serif; font-size: clamp(36px,3.5vw,60px); font-weight: 300; color: var(--charcoal); line-height: 1.1; }
+.cta-right { display: flex; flex-direction: column; align-items: flex-end; gap: 20px; }
+.cta-sub { font-size: 14px; color: var(--mid); text-align: right; line-height: 1.7; max-width: 280px; }
+.btn-primary {
+  display: inline-flex; align-items: center; gap: 12px;
+  background: var(--charcoal); color: var(--warm-white); text-decoration: none;
+  font-size: 13px; font-weight: 500; letter-spacing: 0.06em; text-transform: uppercase;
+  padding: 16px 32px; border-radius: 2px; transition: background 0.2s, gap 0.2s;
+}
+.btn-primary:hover { background: #333; gap: 18px; }
+.btn-primary::after { content: '→'; font-size: 16px; }
+
+/* FOOTER */
+footer { background: var(--charcoal); padding: 56px 48px 40px; }
+.footer-top { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 48px; padding-bottom: 48px; border-bottom: 1px solid rgba(255,255,255,0.08); margin-bottom: 32px; }
+.footer-brand { font-weight: 500; font-size: 15px; color: var(--warm-white); letter-spacing: 0.04em; margin-bottom: 12px; }
+.footer-tagline { font-size: 13px; color: rgba(255,255,255,0.3); line-height: 1.7; }
+.footer-col h4 { font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: rgba(255,255,255,0.35); margin-bottom: 16px; }
+.footer-col ul { list-style: none; }
+.footer-col ul li { margin-bottom: 10px; }
+.footer-col ul a { text-decoration: none; font-size: 13px; color: rgba(255,255,255,0.5); transition: color 0.2s; }
+.footer-col ul a:hover { color: var(--warm-white); }
+.footer-bottom { display: flex; align-items: center; justify-content: space-between; }
+.footer-copy { font-size: 12px; color: rgba(255,255,255,0.28); }
+.footer-social { display: flex; gap: 24px; }
+.footer-social a { font-size: 13px; color: rgba(255,255,255,0.45); text-decoration: none; transition: color 0.2s; }
+.footer-social a:hover { color: var(--warm-white); }
+
+/* REVEAL ANIMATIONS */
+.reveal { opacity: 0; transform: translateY(28px); transition: opacity 0.7s ease, transform 0.7s ease; }
+.reveal.visible { opacity: 1; transform: none; }
+.reveal-delay-1 { transition-delay: 0.12s; }
+.reveal-delay-2 { transition-delay: 0.24s; }
+.reveal-delay-3 { transition-delay: 0.36s; }
+.reveal-delay-4 { transition-delay: 0.48s; }
+
+/* Hero entrance */
+@keyframes fadeUp { from { opacity: 0; transform: translateY(28px); } to { opacity: 1; transform: translateY(0); } }
+.hero-left > * { opacity: 0; animation: fadeUp 0.8s ease forwards; }
+.hero-eyebrow { animation-delay: 0.15s; }
+.hero-title    { animation-delay: 0.3s; }
+.hero-body     { animation-delay: 0.45s; }
+.hero-actions  { animation-delay: 0.6s; }
+
+/* RESPONSIVE */
+@media (max-width: 900px) {
+  nav { padding: 16px 24px; }
+  nav.scrolled { padding: 12px 24px; }
+  .nav-links { display: none; }
+  .burger { display: flex; }
+  .mobile-menu { display: flex; }
+
+  .hero { grid-template-columns: 1fr; }
+  .hero-left { padding: 56px 24px; order: 2; }
+  .hero-right { order: 1; min-height: 55vw; }
+  .hero-body { max-width: 100%; }
+
+  .stats-bar { grid-template-columns: 1fr 1fr; }
+  .stat-item { border-bottom: 1px solid rgba(255,255,255,0.08); }
+  .stat-item:nth-child(2) { border-right: none; }
+
+  .our-firm { grid-template-columns: 1fr; gap: 28px; padding: 80px 24px; }
+  .image-strip { height: 300px; }
+  .strip-caption { left: 24px; bottom: 24px; }
+
+  .process-section { padding: 80px 24px; }
+  .process-grid { grid-template-columns: 1fr; }
+
+  .staircase-strip { height: 300px; }
+  .stair-caption { right: 24px; bottom: 24px; }
+
+  .projects-section { padding: 80px 24px; }
+  .projects-header { flex-direction: column; align-items: flex-start; gap: 12px; }
+  .projects-header p { text-align: left; }
+  .projects-grid { grid-template-columns: 1fr; }
+  .project-card:nth-child(2) .project-img { height: 340px; }
+  .project-card:nth-child(2) .project-overlay { height: 340px; }
+
+  .clients-section { grid-template-columns: 1fr; padding: 80px 24px; }
+
+  .team-section { padding: 80px 24px; }
+  .team-layout { grid-template-columns: 1fr; gap: 40px; }
+  .team-grid { grid-template-columns: 1fr; }
+
+  .cta-section { grid-template-columns: 1fr; padding: 80px 24px; gap: 32px; }
+  .cta-right { align-items: flex-start; }
+  .cta-sub { text-align: left; }
+
+  footer { padding: 48px 24px 32px; }
+  .footer-top { grid-template-columns: 1fr; gap: 32px; }
+  .footer-bottom { flex-direction: column; align-items: flex-start; gap: 16px; }
+}
+</style>
+</head>
+<body>
+
+<!-- MOBILE MENU -->
+<div class="mobile-menu" id="mobileMenu">
+  <a href="#" onclick="closeMobile()">Projects</a>
+  <a href="#" onclick="closeMobile()">About</a>
+  <a href="#" onclick="closeMobile()">News</a>
+  <a href="#" onclick="closeMobile()">Team</a>
+  <a href="#" onclick="closeMobile()">Contact</a>
+</div>
+
+<!-- NAV -->
+<nav id="navbar">
+  <a href="#" class="nav-logo">Wishbone+Partners</a>
+  <ul class="nav-links">
+    <li><a href="#">Projects</a></li>
+    <li><a href="#">About</a></li>
+    <li><a href="#">News</a></li>
+    <li><a href="#">Team</a></li>
+    <li><a href="#">Contact</a></li>
+    <li><a href="#" class="nav-cta">Get template</a></li>
+  </ul>
+  <div class="burger" id="burger" onclick="toggleMobile()">
+    <span></span><span></span><span></span>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-left">
+    <p class="hero-eyebrow">Wishbone+Partners</p>
+    <h1 class="hero-title">The home of beautiful architecture.</h1>
+    <p class="hero-body">We are an architecture firm with a focus on beautiful but functional design. At its heart, we believe design is about creativity and connectivity — these are the guiding principles for our work.</p>
+    <div class="hero-actions">
+      <a href="#" class="btn-link">Explore our work</a>
+    </div>
+  </div>
+  <div class="hero-right">
+    <img src="https://images.unsplash.com/photo-1487958449943-2429e8be8625?w=1200&q=80&auto=format&fit=crop" alt="Modern architecture exterior" loading="eager">
+  </div>
+</section>
+
+<!-- STATS -->
+<div class="stats-bar">
+  <div class="stat-item reveal">
+    <div class="stat-number" data-count="28">0</div>
+    <div class="stat-label">Years of experience</div>
+  </div>
+  <div class="stat-item reveal reveal-delay-1">
+    <div class="stat-number" data-count="140">0</div>
+    <div class="stat-label">Projects completed</div>
+  </div>
+  <div class="stat-item reveal reveal-delay-2">
+    <div class="stat-number" data-count="12">0</div>
+    <div class="stat-label">Awards won</div>
+  </div>
+  <div class="stat-item reveal reveal-delay-3">
+    <div class="stat-number" data-count="5">0</div>
+    <div class="stat-label">Countries</div>
+  </div>
+</div>
+
+<!-- OUR FIRM -->
+<section style="background: var(--warm-white);">
+  <div class="our-firm">
+    <div class="reveal">
+      <h2 class="section-title">Our firm</h2>
+    </div>
+    <div class="firm-content reveal reveal-delay-1">
+      <p>Founded in 1996, Wishbone+Partners has grown from a two-person studio into one of the most respected architectural practices in the country. Our work spans residential, commercial, and civic commissions — each project approached with the same rigour and care.</p>
+      <p>We believe that great architecture doesn't shout. It invites you in, reveals itself slowly, and improves every day that passes in its presence. Our teams bring together architects, landscape designers, and interior specialists to deliver spaces that are as thoughtful as they are beautiful.</p>
+      <p>Every project begins with listening. We spend time with clients, with communities, with the site itself — before a single line is drawn. This patient, considered process is what sets us apart.</p>
+      <div class="founder">
+        <div class="founder-avatar">
+          <img src="https://images.unsplash.com/photo-1560250097-0b93528c311a?w=120&q=80&auto=format&fit=crop&crop=face" alt="Stephen Collier">
+        </div>
+        <div>
+          <div class="founder-name">Stephen Collier</div>
+          <div class="founder-role">Senior Partner &amp; Founder</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- IMAGE STRIP 1 -->
+<div class="image-strip">
+  <img src="https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?w=1600&q=80&auto=format&fit=crop" alt="Architecture interior" loading="lazy">
+  <div class="strip-overlay"></div>
+  <div class="strip-caption">
+    <strong>Build · Work · Inhabit</strong>
+    <p>We create spaces that balance ambition with restraint, materiality with lightness, permanence with warmth.</p>
+  </div>
+</div>
+
+<!-- PROCESS -->
+<section class="process-section">
+  <p class="process-eyebrow reveal">The process</p>
+  <h2 class="process-title reveal reveal-delay-1">How we do what we do.</h2>
+  <div class="process-grid">
+    <div class="process-card reveal reveal-delay-1">
+      <div class="process-step">01</div>
+      <div class="process-icon">
+        <svg viewBox="0 0 24 24"><path d="M12 20h9M16.5 3.5a2.121 2.121 0 013 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+      </div>
+      <h3>Sketching</h3>
+      <p>Every project begins with hand drawings — exploring ideas freely before committing to any direction. This loose, intuitive phase is where the best concepts emerge.</p>
+    </div>
+    <div class="process-card reveal reveal-delay-2">
+      <div class="process-step">02</div>
+      <div class="process-icon">
+        <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18M15 3v18M3 9h18M3 15h18"/></svg>
+      </div>
+      <h3>Planning</h3>
+      <p>We develop detailed technical drawings and models, working closely with engineers and consultants to ensure every element is resolved with precision.</p>
+    </div>
+    <div class="process-card reveal reveal-delay-3">
+      <div class="process-step">03</div>
+      <div class="process-icon">
+        <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      </div>
+      <h3>Building</h3>
+      <p>We stay involved through construction, visiting the site regularly and working directly with contractors to ensure the vision is realised with care.</p>
+    </div>
+  </div>
+</section>
+
+<!-- SECOND IMAGE -->
+<div class="staircase-strip">
+  <img src="https://images.unsplash.com/photo-1545324418-cc1a3fa10c00?w=1600&q=80&auto=format&fit=crop" alt="Architecture staircase" loading="lazy">
+  <div class="stair-overlay"></div>
+  <div class="stair-caption">
+    <strong>Our Work</strong>
+    <p>From private residences to landmark public buildings — every project tells its own story.</p>
+  </div>
+</div>
+
+<!-- FEATURED PROJECTS -->
+<section class="projects-section">
+  <div class="projects-header reveal">
+    <h2>Featured projects</h2>
+    <p>A selection of recent commissions across residential, commercial and civic sectors.</p>
+  </div>
+  <div class="projects-grid">
+    <div class="project-card reveal reveal-delay-1">
+      <div class="project-img">
+        <img src="https://images.unsplash.com/photo-1580587771525-78b9dba3b914?w=800&q=80&auto=format&fit=crop" alt="Harbor View Residence" loading="lazy">
+      </div>
+      <div class="project-overlay"><a href="#" class="overlay-btn">View project</a></div>
+      <div class="project-info">
+        <p class="project-tag">Residential · 2023</p>
+        <p class="project-name">Harbor View</p>
+      </div>
+    </div>
+    <div class="project-card reveal reveal-delay-2">
+      <div class="project-img">
+        <img src="https://images.unsplash.com/photo-1613977257592-4871e5fcd7c4?w=900&q=80&auto=format&fit=crop" alt="Big Road Brewery" loading="lazy">
+      </div>
+      <div class="project-overlay"><a href="#" class="overlay-btn">View project</a></div>
+      <div class="project-info">
+        <p class="project-tag">Retail / Leisure · 2022</p>
+        <p class="project-name">Big Road Brewery</p>
+      </div>
+    </div>
+    <div class="project-card reveal reveal-delay-3">
+      <div class="project-img">
+        <img src="https://images.unsplash.com/photo-1486325212027-8081e485255e?w=800&q=80&auto=format&fit=crop" alt="The Glass Tower" loading="lazy">
+      </div>
+      <div class="project-overlay"><a href="#" class="overlay-btn">View project</a></div>
+      <div class="project-info">
+        <p class="project-tag">Commercial · 2024</p>
+        <p class="project-name">The Glass Tower</p>
+      </div>
+    </div>
+  </div>
+  <div class="projects-footer reveal">
+    <a href="#" class="btn-link">View all projects</a>
+  </div>
+</section>
+
+<!-- CLIENTS + TESTIMONIALS -->
+<section class="clients-section">
+  <div class="clients-left reveal">
+    <p class="clients-eyebrow">From clients</p>
+    <h2>Happy customers.</h2>
+    <p>We're proud to have worked with some of the most forward-thinking clients in their fields.</p>
+    <div class="clients-logos">
+      <div class="logo-cell"><span>Hill&amp;Hayes</span></div>
+      <div class="logo-cell"><span>Rirkshansen</span></div>
+      <div class="logo-cell"><span>Studio Coi.</span></div>
+      <div class="logo-cell"><span>Craftworks</span></div>
+    </div>
+  </div>
+  <div class="reveal reveal-delay-2">
+    <div class="testimonial-slide active">
+      <p class="testimonial-quote">"Wishbone+Partners transformed our brief into something we could never have imagined ourselves. The attention to detail is extraordinary — every material, every junction, every view from every window was considered."</p>
+      <div class="testimonial-author">
+        <div class="t-avatar">
+          <img src="https://images.unsplash.com/photo-1438761681033-6461ffad8d80?w=120&q=80&auto=format&fit=crop&crop=face" alt="Maria Chen">
+        </div>
+        <div>
+          <div class="t-name">Maria Chen</div>
+          <div class="t-role">CEO, Studio Coi.</div>
+        </div>
+      </div>
+    </div>
+    <div class="testimonial-slide">
+      <p class="testimonial-quote">"Working with the team at Wishbone was a genuinely collaborative experience. They listened, challenged our assumptions in the best way, and delivered a building we are deeply proud of."</p>
+      <div class="testimonial-author">
+        <div class="t-avatar">
+          <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=120&q=80&auto=format&fit=crop&crop=face" alt="James Hartley">
+        </div>
+        <div>
+          <div class="t-name">James Hartley</div>
+          <div class="t-role">Director, Craftworks</div>
+        </div>
+      </div>
+    </div>
+    <div class="testimonial-slide">
+      <p class="testimonial-quote">"From first sketch to final handover, the process was seamless. The Wishbone team are true professionals — rigorous and creative in equal measure."</p>
+      <div class="testimonial-author">
+        <div class="t-avatar">
+          <img src="https://images.unsplash.com/photo-1573497019940-1c28c88b4f3e?w=120&q=80&auto=format&fit=crop&crop=face" alt="Sophie Hill">
+        </div>
+        <div>
+          <div class="t-name">Sophie Hill</div>
+          <div class="t-role">Partner, Hill&amp;Hayes</div>
+        </div>
+      </div>
+    </div>
+    <div class="testimonial-nav">
+      <button class="t-dot active" onclick="goSlide(0)"></button>
+      <button class="t-dot" onclick="goSlide(1)"></button>
+      <button class="t-dot" onclick="goSlide(2)"></button>
+    </div>
+  </div>
+</section>
+
+<!-- TEAM -->
+<section class="team-section">
+  <div class="team-layout">
+    <div class="team-left reveal">
+      <h2>Meet our team</h2>
+      <p>A group of passionate architects, designers, and thinkers — united by a belief that the built environment shapes the quality of human life.</p>
+      <a href="#" class="btn-link">View full team</a>
+    </div>
+    <div class="team-grid">
+      <div class="team-member reveal reveal-delay-1">
+        <div class="member-avatar">
+          <img src="https://images.unsplash.com/photo-1560250097-0b93528c311a?w=120&q=80&auto=format&fit=crop&crop=face" alt="Stephen Collier">
+        </div>
+        <div class="member-info">
+          <div class="name">Stephen Collier</div>
+          <div class="role">Senior Partner</div>
+        </div>
+      </div>
+      <div class="team-member reveal reveal-delay-2">
+        <div class="member-avatar">
+          <img src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=120&q=80&auto=format&fit=crop&crop=face" alt="Nolan Peters">
+        </div>
+        <div class="member-info">
+          <div class="name">Nolan Peters</div>
+          <div class="role">Principal</div>
+        </div>
+      </div>
+      <div class="team-member reveal reveal-delay-1">
+        <div class="member-avatar">
+          <img src="https://images.unsplash.com/photo-1580489944761-15a19d654956?w=120&q=80&auto=format&fit=crop&crop=face" alt="Ferris Wonder">
+        </div>
+        <div class="member-info">
+          <div class="name">Ferris Wonder</div>
+          <div class="role">Lead Architect</div>
+        </div>
+      </div>
+      <div class="team-member reveal reveal-delay-2">
+        <div class="member-avatar">
+          <img src="https://images.unsplash.com/photo-1573497019940-1c28c88b4f3e?w=120&q=80&auto=format&fit=crop&crop=face" alt="Jana Stone">
+        </div>
+        <div class="member-info">
+          <div class="name">Jana Stone</div>
+          <div class="role">Senior Partner</div>
+        </div>
+      </div>
+      <div class="team-member reveal reveal-delay-3">
+        <div class="member-avatar">
+          <img src="https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=120&q=80&auto=format&fit=crop&crop=face" alt="Nico Parry">
+        </div>
+        <div class="member-info">
+          <div class="name">Nico Parry</div>
+          <div class="role">Partner</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- CTA -->
+<section class="cta-section">
+  <h2 class="cta-title reveal">Think we would be a good fit for your next project?</h2>
+  <div class="cta-right reveal reveal-delay-2">
+    <p class="cta-sub">We'd love to hear about your project. Get in touch and let's start a conversation.</p>
+    <a href="#" class="btn-primary">Get in touch</a>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-top">
+    <div>
+      <div class="footer-brand">Wishbone+Partners</div>
+      <p class="footer-tagline">Architecture that endures.<br>Design that inspires.<br>Built with care since 1996.</p>
+    </div>
+    <div class="footer-col">
+      <h4>Studio</h4>
+      <ul>
+        <li><a href="#">About us</a></li>
+        <li><a href="#">Our process</a></li>
+        <li><a href="#">Team</a></li>
+        <li><a href="#">Careers</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Work</h4>
+      <ul>
+        <li><a href="#">All projects</a></li>
+        <li><a href="#">Residential</a></li>
+        <li><a href="#">Commercial</a></li>
+        <li><a href="#">Civic</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <p class="footer-copy">© 2024 Wishbone+Partners. All rights reserved.</p>
+    <div class="footer-social">
+      <a href="#">Twitter</a>
+      <a href="#">Instagram</a>
+      <a href="#">LinkedIn</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+// Mobile menu
+function toggleMobile() {
+  document.getElementById('mobileMenu').classList.toggle('open');
+  document.getElementById('burger').classList.toggle('open');
+}
+function closeMobile() {
+  document.getElementById('mobileMenu').classList.remove('open');
+  document.getElementById('burger').classList.remove('open');
+}
+
+// Nav shrink on scroll
+window.addEventListener('scroll', () => {
+  document.getElementById('navbar').classList.toggle('scrolled', window.scrollY > 40);
+});
+
+// Scroll reveal
+const revealObserver = new IntersectionObserver((entries) => {
+  entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('visible'); revealObserver.unobserve(e.target); } });
+}, { threshold: 0.1 });
+document.querySelectorAll('.reveal').forEach(el => revealObserver.observe(el));
+
+// Stats counter
+document.querySelectorAll('.stat-number[data-count]').forEach(el => {
+  const io = new IntersectionObserver(([e]) => {
+    if (!e.isIntersecting) return;
+    const target = +el.dataset.count;
+    let cur = 0; const step = Math.max(1, Math.ceil(target / 45));
+    const t = setInterval(() => { cur = Math.min(cur + step, target); el.textContent = cur; if (cur >= target) clearInterval(t); }, 30);
+    io.unobserve(el);
+  }, { threshold: 0.5 });
+  io.observe(el);
+});
+
+// Testimonial slider
+let cur = 0;
+const slides = document.querySelectorAll('.testimonial-slide');
+const dots = document.querySelectorAll('.t-dot');
+function goSlide(n) {
+  slides[cur].classList.remove('active'); dots[cur].classList.remove('active');
+  cur = n;
+  slides[cur].classList.add('active'); dots[cur].classList.add('active');
+}
+setInterval(() => goSlide((cur + 1) % slides.length), 5000);
+</script>
+</body>
+</html>
